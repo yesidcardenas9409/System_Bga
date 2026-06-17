@@ -1,0 +1,761 @@
+<div id="systembga-root"></div>
+
+<style>
+#systembga-root{
+  --base:#0A0E14; --surface:#0F1620; --accent:#2DE8C4; --accent-dim:#1B9E8A;
+  --whats:#25D366; --ink:#E8F4F2; --mute:#7A8B91; --line:#1C2733;
+  font-family:'Inter',sans-serif; background:var(--base); color:var(--ink);
+  position:relative; min-height:600px; border-radius:12px; overflow:hidden;
+}
+#systembga-root *{ box-sizing:border-box; }
+#systembga-root .fm{ font-family:'JetBrains Mono',monospace; }
+
+#systembga-root .circuit-bg{
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size:40px 40px; opacity:.35;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 70%);
+}
+#systembga-root .glow-bg{
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(circle at 15% 15%, rgba(45,232,196,.08), transparent 40%),
+             radial-gradient(circle at 85% 55%, rgba(45,232,196,.05), transparent 45%);
+}
+#systembga-root .layer{ position:relative; z-index:1; }
+
+#systembga-root .nav-bar{
+  position:sticky; top:0; z-index:50; background:rgba(10,14,20,.85);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.9rem 1.5rem;
+}
+#systembga-root .brand{ display:flex; align-items:center; gap:.4rem; font-weight:800; font-size:1.05rem; }
+#systembga-root .accent{ color:var(--accent); }
+#systembga-root .nav-links{ display:none; gap:1.8rem; font-size:.95rem; font-weight:500; }
+#systembga-root .nav-links a{ color:var(--ink); text-decoration:none; cursor:pointer; transition:color .2s; }
+#systembga-root .nav-links a:hover{ color:var(--accent); }
+@media (min-width:760px){ #systembga-root .nav-links{ display:flex; } }
+
+#systembga-root .btn-whats{
+  display:inline-flex; align-items:center; gap:.55rem; background:var(--whats); color:#04210f;
+  font-weight:600; font-size:.85rem; padding:.65rem 1.3rem; border-radius:8px;
+  text-decoration:none; transition:transform .2s, box-shadow .2s; cursor:pointer; border:none;
+}
+#systembga-root .btn-whats:hover{ transform:translateY(-2px); box-shadow:0 8px 24px -8px rgba(37,211,102,.5); }
+#systembga-root .btn-whats-lg{
+  display:inline-flex; align-items:center; gap:.7rem; background:var(--whats); color:#04210f;
+  font-weight:700; font-size:1.05rem; padding:1rem 2rem; border-radius:10px; text-decoration:none;
+  transition:transform .2s, box-shadow .2s;
+}
+#systembga-root .btn-whats-lg:hover{ transform:translateY(-2px) scale(1.02); box-shadow:0 12px 32px -10px rgba(37,211,102,.55); }
+#systembga-root .btn-ghost{
+  display:inline-flex; align-items:center; border:1px solid var(--line); color:var(--ink);
+  font-size:.85rem; padding:.65rem 1.3rem; border-radius:8px; text-decoration:none;
+  transition:border-color .2s, color .2s; cursor:pointer; background:transparent;
+}
+#systembga-root .btn-ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+#systembga-root .ckt-btn{
+  --notch:10px;
+  display:inline-flex; align-items:center; gap:.6rem;
+  font-size:.88rem; font-weight:600; padding:.85rem 1.5rem; text-decoration:none;
+  cursor:pointer; position:relative; border:none; background:none;
+  clip-path:polygon(var(--notch) 0, 100% 0, 100% calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, 0 100%, 0 var(--notch));
+  transition:transform .25s cubic-bezier(.2,.8,.2,1);
+}
+#systembga-root .ckt-btn:hover{ transform:translateY(-3px); }
+#systembga-root .ckt-btn .ckt-icon{ width:15px; height:15px; flex-shrink:0; transition:transform .3s; }
+#systembga-root .ckt-btn:hover .ckt-icon{ transform:translateX(3px); }
+
+#systembga-root .ckt-btn.primary{
+  background:linear-gradient(135deg, #2DE8C4, #18B89C); color:#04211c;
+  box-shadow:0 8px 22px -10px rgba(45,232,196,.5);
+}
+#systembga-root .ckt-btn.primary:hover{ box-shadow:0 14px 30px -10px rgba(45,232,196,.65); }
+#systembga-root .ckt-btn.primary::after{
+  content:''; position:absolute; top:0; left:0; width:6px; height:6px; background:#04211c; opacity:.5;
+  clip-path:polygon(0 0, 100% 0, 0 100%);
+}
+
+#systembga-root .ckt-btn.outline{
+  background:var(--base); color:var(--ink);
+  box-shadow:0 0 0 1px var(--line) inset;
+}
+#systembga-root .ckt-btn.outline:hover{ color:var(--accent); box-shadow:0 0 0 1.5px var(--accent) inset, 0 10px 24px -14px rgba(45,232,196,.4); }
+#systembga-root .btn-secondary{
+  background:transparent; border:1px solid var(--line); color:var(--mute);
+  font-size:.8rem; padding:.5rem .9rem; border-radius:8px; cursor:pointer; transition:border-color .2s,color .2s;
+}
+#systembga-root .btn-secondary:hover{ border-color:var(--accent); color:var(--accent); }
+#systembga-root .btn-primary{
+  background:var(--accent); color:#04211c; font-weight:700; padding:.6rem 1.2rem;
+  border-radius:8px; border:none; cursor:pointer; transition:filter .2s;
+}
+#systembga-root .btn-primary:hover{ filter:brightness(1.1); }
+#systembga-root .btn-danger{
+  background:transparent; border:1px solid #c0394a; color:#ff6b7d; font-size:.75rem;
+  padding:.35rem .7rem; border-radius:6px; cursor:pointer; transition:background .2s;
+}
+#systembga-root .btn-danger:hover{ background:rgba(192,57,74,.15); }
+
+#systembga-root section{ padding:2.6rem 1.25rem; }
+@media (min-width:700px){ #systembga-root section{ padding:3.4rem 1.5rem; } }
+#systembga-root .wrap{ max-width:1080px; margin:0 auto; }
+#systembga-root .eyebrow{ color:var(--accent); font-size:.8rem; letter-spacing:.05em; display:flex; align-items:center; gap:.4rem; }
+#systembga-root .h2{ font-weight:800; font-size:clamp(1.6rem,3vw,2.3rem); margin:.5rem 0 0; line-height:1.15; }
+#systembga-root .mute{ color:var(--mute); }
+
+#systembga-root .hero-grid{ display:grid; gap:2.5rem; align-items:center; padding-top:.5rem; }
+@media (min-width:860px){ #systembga-root .hero-grid{ grid-template-columns:1fr 1fr; } }
+#systembga-root .status-dot{ width:7px; height:7px; border-radius:50%; background:var(--accent); display:inline-block; animation:sb-pulse 2s infinite; }
+#systembga-root .nav-status{ display:none; font-size:.78rem; align-items:center; gap:.4rem; }
+@media (min-width:540px){ #systembga-root .nav-status{ display:flex; } }
+@keyframes sb-pulse{ 0%,100%{box-shadow:0 0 0 0 rgba(45,232,196,.5)} 50%{box-shadow:0 0 0 6px rgba(45,232,196,0)} }
+#systembga-root .hero-title{ font-weight:800; font-size:clamp(2rem,5vw,3.2rem); line-height:1.08; margin:.8rem 0 1.2rem; }
+#systembga-root .hero-actions{ display:flex; flex-wrap:wrap; gap:.9rem; margin-top:1.6rem; }
+
+#systembga-root .terminal{ background:#0C1118; border:1px solid var(--line); border-radius:10px; overflow:hidden; box-shadow:0 25px 50px -20px rgba(0,0,0,.6); }
+#systembga-root .term-bar{ display:flex; align-items:center; gap:6px; padding:.6rem .85rem; background:#0F1620; border-bottom:1px solid var(--line); }
+#systembga-root .dot{ width:10px; height:10px; border-radius:50%; }
+#systembga-root .term-body{ padding:1.25rem; min-height:260px; font-size:.85rem; line-height:1.6; color:#C8E8E1; white-space:pre-wrap; }
+#systembga-root .term-body .prompt{ color:var(--accent); }
+#systembga-root .term-body .out-line{ color:var(--mute); }
+#systembga-root .cursor{ display:inline-block; width:7px; height:1em; background:var(--accent); vertical-align:text-bottom; animation:sb-blink 1s steps(1) infinite; }
+@keyframes sb-blink{ 50%{opacity:0} }
+
+#systembga-root .bg-surface{ background:var(--surface); }
+#systembga-root .pill{ display:inline-flex; align-items:center; gap:.5rem; border:1px solid var(--line); border-radius:6px; padding:.45rem .85rem; background:rgba(45,232,196,.03); font-size:.85rem; }
+#systembga-root .pill-stack{ display:flex; flex-direction:column; gap:.6rem; margin-top:1.2rem; }
+
+#systembga-root .grid-3{ display:grid; gap:1.1rem; margin-top:2rem; grid-template-columns:1fr; }
+@media (min-width:620px){ #systembga-root .grid-3{ grid-template-columns:1fr 1fr; } }
+@media (min-width:920px){ #systembga-root .grid-3{ grid-template-columns:1fr 1fr 1fr; } }
+
+#systembga-root .card{ background:var(--base); border:1px solid var(--line); border-radius:12px; padding:1.4rem; transition:border-color .25s, transform .25s; }
+#systembga-root .card:hover{ border-color:var(--accent-dim); transform:translateY(-3px); }
+#systembga-root .cat-label{ font-size:.68rem; letter-spacing:.05em; color:var(--accent); text-transform:uppercase; }
+#systembga-root .card h3{ font-size:1rem; margin:.35rem 0 0; }
+#systembga-root .card ul{ margin:.8rem 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:.45rem; }
+#systembga-root .card li{ display:flex; gap:.5rem; align-items:flex-start; color:var(--mute); font-size:.82rem; line-height:1.4; }
+#systembga-root .card li svg{ flex-shrink:0; width:14px; height:14px; margin-top:3px; color:var(--accent); }
+#systembga-root .badge{ display:inline-flex; align-items:center; gap:.3rem; font-size:.65rem; font-weight:600; padding:.25rem .55rem; border-radius:99px; margin-top:.9rem; }
+#systembga-root .badge-remote{ background:rgba(45,232,196,.1); color:var(--accent); border:1px solid rgba(45,232,196,.3); }
+#systembga-root .badge-presencial{ background:rgba(122,139,145,.1); color:var(--mute); border:1px solid var(--line); }
+
+#systembga-root .biz-grid{ display:grid; gap:1rem; }
+#systembga-root .biz-card{ display:flex; gap:.9rem; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:1.1rem; }
+#systembga-root .biz-icon{ color:var(--accent); font-weight:800; flex-shrink:0; }
+
+#systembga-root .fab{
+  position:absolute; bottom:1.4rem; right:1.4rem; z-index:40; width:52px; height:52px; border-radius:50%;
+  background:var(--whats); color:#04210f; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 10px 28px -8px rgba(37,211,102,.55); cursor:pointer; text-decoration:none; border:none;
+}
+
+#systembga-root footer{ border-top:1px solid var(--line); padding:1.6rem 1.5rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:.6rem; font-size:.8rem; color:var(--mute); }
+
+#systembga-root .admin-card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+#systembga-root .input-field{
+  background:var(--base); border:1px solid var(--line); color:var(--ink); border-radius:8px;
+  padding:.6rem .85rem; font-size:.85rem; width:100%; transition:border-color .2s;
+}
+#systembga-root .input-field:focus{ outline:none; border-color:var(--accent); }
+#systembga-root .field-label{ font-size:.72rem; color:var(--mute); margin-bottom:.4rem; display:block; }
+#systembga-root .item-row{ display:flex; gap:.5rem; align-items:center; margin-bottom:.5rem; }
+
+#systembga-root .toast{
+  position:absolute; bottom:1.4rem; left:50%; transform:translateX(-50%) translateY(20px); z-index:60;
+  background:var(--accent); color:#04211c; font-weight:600; font-size:.85rem; padding:.7rem 1.1rem;
+  border-radius:8px; opacity:0; transition:all .3s; pointer-events:none;
+}
+#systembga-root .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+#systembga-root .modal-overlay{
+  position:absolute; inset:0; background:rgba(0,0,0,.7); z-index:55; display:none;
+  align-items:center; justify-content:center; padding:1.5rem; overflow-y:auto;
+}
+#systembga-root .modal-overlay.show{ display:flex; }
+#systembga-root .modal-box{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:1.6rem; width:100%; max-width:480px; max-height:85vh; overflow-y:auto; }
+
+#systembga-root [data-view]{ display:none; }
+#systembga-root [data-view].active{ display:block; }
+#systembga-root [data-view="login"].active{ display:flex; }
+
+#systembga-root .carousel-wrap{ position:relative; margin-top:2.5rem; overflow:hidden; border-radius:14px; border:1px solid var(--line); background:var(--base); }
+#systembga-root .carousel-track{ display:flex; transition:transform .5s ease; }
+#systembga-root .carousel-slide{ flex:0 0 100%; display:grid; grid-template-columns:1fr; min-height:220px; }
+@media (min-width:700px){ #systembga-root .carousel-slide{ grid-template-columns:220px 1fr; } }
+#systembga-root .carousel-visual{ display:flex; align-items:center; justify-content:center; background:var(--surface); padding:1.5rem; border-right:1px solid var(--line); }
+#systembga-root .carousel-visual svg{ width:100%; height:140px; }
+#systembga-root .carousel-text{ padding:1.8rem 2rem; display:flex; flex-direction:column; justify-content:center; }
+#systembga-root .carousel-text h4{ margin:0 0 .5rem; font-weight:700; font-size:1.05rem; }
+#systembga-root .carousel-text p{ margin:0; color:var(--mute); font-size:.85rem; line-height:1.6; max-width:420px; }
+#systembga-root .carousel-dots{ display:flex; gap:.5rem; justify-content:center; padding:.9rem 0; background:var(--surface); border-top:1px solid var(--line); }
+#systembga-root .carousel-dot{ width:7px; height:7px; border-radius:50%; background:var(--line); border:none; cursor:pointer; padding:0; transition:background .2s, transform .2s; }
+#systembga-root .carousel-dot.active{ background:var(--accent); transform:scale(1.3); }
+#systembga-root .carousel-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:34px; height:34px; border-radius:50%; background:rgba(10,14,20,.7); border:1px solid var(--line); color:var(--ink); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:border-color .2s, color .2s; }
+#systembga-root .carousel-arrow:hover{ border-color:var(--accent); color:var(--accent); }
+#systembga-root .carousel-arrow.prev{ left:10px; }
+#systembga-root .carousel-arrow.next{ right:10px; }
+
+#systembga-root .chip-visual{ display:flex; align-items:center; justify-content:center; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:1rem; }
+#systembga-root .chip-visual svg{ width:100%; max-width:220px; height:auto; }
+@media (min-width:700px){ #systembga-root .perfil-top{ grid-template-columns:1fr 280px !important; align-items:center; } }
+</style>
+
+<script>
+(function(){
+  const root = document.getElementById('systembga-root');
+
+  const CHECK_SVG = '<svg viewBox="0 0 20 20" fill="none"><path d="M16.7 5.3 8.3 13.7 3.3 8.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const WHATS_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M17.6 6.32A8.86 8.86 0 0 0 12.05 4a8.94 8.94 0 0 0-7.74 13.4L3 21l3.7-1.28a8.9 8.9 0 0 0 5.36 1.82A8.94 8.94 0 0 0 21 12.93a8.86 8.86 0 0 0-3.4-6.6Zm-5.55 13.7a7.4 7.4 0 0 1-3.78-1.04l-.27-.16-2.8 1 .9-2.72-.18-.28a7.4 7.4 0 1 1 13.7-3.9 7.4 7.4 0 0 1-7.57 7.1Zm4.05-5.5c-.22-.11-1.3-.64-1.5-.71-.2-.08-.35-.11-.5.11-.14.22-.57.71-.7.86-.13.14-.26.16-.48.05-1.32-.66-2.18-1.18-3.05-2.67-.23-.4.23-.37.66-1.23.07-.14.04-.27-.02-.38-.07-.11-.6-1.45-.82-1.98-.22-.52-.44-.45-.6-.46-.16-.01-.34-.01-.52-.01-.18 0-.46.07-.7.32-.24.26-.93.91-.93 2.21 0 1.3.94 2.55 1.07 2.73.13.18 1.8 2.75 4.37 3.75 2.1.81 2.53.65 2.99.61.46-.04 1.5-.61 1.7-1.2.21-.59.21-1.09.15-1.2-.06-.1-.22-.16-.45-.27Z"/></svg>';
+
+  const WHATS_NUMBER = '573123101226';
+  const ADMIN_USER = 'yesidcardenas9409@gmail.com';
+  const ADMIN_PASS = '94120917921';
+  const STORAGE_KEY = 'systembga_services_v1';
+  const SESSION_KEY = 'systembga_admin_session_v1';
+
+  function waLink(msg){
+    return 'https://wa.me/' + WHATS_NUMBER + (msg ? ('?text=' + encodeURIComponent(msg)) : '');
+  }
+
+  const DEFAULT_SERVICES = [
+    { category:'Soporte técnico', title:'Mantenimiento y optimización', mode:'presencial',
+      items:['Formateo e instalación de Windows + drivers','Optimización de rendimiento en PC y laptops','Diagnóstico y solución de fallas de hardware/software','Instalación y configuración de Office y programas base'] },
+    { category:'Redes', title:'Conectividad y cableado', mode:'presencial',
+      items:['Configuración de redes WiFi domésticas y de oficina','Cableado estructurado básico','Configuración de routers y repetidores','Solución de problemas de conexión'] },
+    { category:'Seguridad', title:'Protección de equipos', mode:'remoto',
+      items:['Instalación y configuración de antivirus','Buenas prácticas de seguridad básica','Limpieza de malware y software no deseado','Configuración de copias de seguridad'] },
+    { category:'Nube', title:'Respaldo y almacenamiento', mode:'remoto',
+      items:['Configuración de respaldo automático en la nube','Organización de archivos y documentos','Sincronización entre dispositivos','Recomendación de proveedores según necesidad'] },
+    { category:'Desarrollo', title:'Software a medida', mode:'remoto',
+      items:['Páginas web informativas y de portafolio','Scripts de automatización de tareas repetitivas','Pequeñas herramientas internas para procesos manuales','Mantenimiento de aplicaciones existentes'] },
+    { category:'Datos', title:'Análisis de datos', mode:'remoto',
+      items:['Limpieza y organización de bases de datos en Excel/Sheets','Visualización de información (dashboards básicos)','Automatización de reportes periódicos','Consultas y estructuración en bases de datos SQL'] }
+  ];
+
+  const TERMINAL_LINES = [
+    {type:'cmd', text:'whoami'},
+    {type:'out', text:'profesional en ingenieria de sistemas'},
+    {type:'cmd', text:'cat especialidad.txt'},
+    {type:'out', text:'soporte tecnico · redes · automatizacion · datos'},
+    {type:'cmd', text:'./disponibilidad --status'},
+    {type:'out', text:'[ok] remoto: nacional (Colombia)'},
+    {type:'out', text:'[ok] presencial: area metropolitana de Bucaramanga'},
+    {type:'cmd', text:'echo $CONTACTO'},
+    {type:'out', text:'+57 312 310 1226'}
+  ];
+
+  const CAROUSEL_SLIDES = [
+    {
+      title:'Soporte y mantenimiento',
+      desc:'Equipos optimizados, sistemas actualizados y libres de fallas recurrentes — para que tu PC o laptop trabaje contigo, no en tu contra.',
+      svg:'<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="20" width="140" height="80" rx="6" fill="none" stroke="#2DE8C4" stroke-width="2"/><rect x="38" y="28" width="124" height="64" rx="2" fill="#0F1620"/><path d="M55 50h60M55 62h90M55 74h40" stroke="#1B9E8A" stroke-width="3" stroke-linecap="round"/><rect x="70" y="100" width="60" height="6" rx="2" fill="#1C2733"/><rect x="85" y="106" width="30" height="8" rx="2" fill="#1C2733"/><circle cx="155" cy="38" r="4" fill="#2DE8C4"/></svg>'
+    },
+    {
+      title:'Redes y conectividad',
+      desc:'Configuración de WiFi, cableado estructurado y routers que mantienen tu hogar u oficina conectados sin caídas ni cuellos de botella.',
+      svg:'<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="40" r="10" fill="none" stroke="#2DE8C4" stroke-width="2"/><circle cx="50" cy="100" r="10" fill="none" stroke="#1B9E8A" stroke-width="2"/><circle cx="150" cy="100" r="10" fill="none" stroke="#1B9E8A" stroke-width="2"/><circle cx="100" cy="100" r="10" fill="none" stroke="#1B9E8A" stroke-width="2"/><path d="M100 50v40M58 95l34-3M142 95l-34-3" stroke="#2DE8C4" stroke-width="2"/><circle cx="100" cy="40" r="3" fill="#2DE8C4"/><circle cx="50" cy="100" r="3" fill="#2DE8C4"/><circle cx="150" cy="100" r="3" fill="#2DE8C4"/><circle cx="100" cy="100" r="3" fill="#2DE8C4"/></svg>'
+    },
+    {
+      title:'Seguridad y respaldo en la nube',
+      desc:'Antivirus, buenas prácticas y copias de seguridad automáticas, para que la pérdida de información deje de ser una preocupación.',
+      svg:'<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><path d="M100 25 65 40v30c0 25 16 38 35 45 19-7 35-20 35-45V40Z" fill="none" stroke="#2DE8C4" stroke-width="2"/><path d="M85 70l11 11 22-24" stroke="#2DE8C4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="150" cy="35" r="14" fill="none" stroke="#1B9E8A" stroke-width="2"/><circle cx="165" cy="40" r="10" fill="none" stroke="#1B9E8A" stroke-width="2"/><path d="M138 45h35" stroke="#1B9E8A" stroke-width="2"/></svg>'
+    },
+    {
+      title:'Desarrollo de software',
+      desc:'Páginas web, automatizaciones y herramientas a medida que digitalizan procesos manuales y dan presencia profesional a tu marca.',
+      svg:'<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="30" width="130" height="80" rx="6" fill="none" stroke="#2DE8C4" stroke-width="2"/><rect x="35" y="30" width="130" height="16" rx="6" fill="#0F1620" stroke="#2DE8C4" stroke-width="2"/><circle cx="46" cy="38" r="2.5" fill="#2DE8C4"/><circle cx="54" cy="38" r="2.5" fill="#1B9E8A"/><path d="M55 70l-15 12 15 12M95 70l15 12-15 12M82 65l-8 32" stroke="#2DE8C4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
+    },
+    {
+      title:'Análisis de datos',
+      desc:'Bases de datos limpias, reportes automáticos y paneles claros que convierten información dispersa en decisiones simples.',
+      svg:'<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><path d="M40 105V60M75 105V40M110 105V70M145 105V25" stroke="#2DE8C4" stroke-width="10" stroke-linecap="round"/><path d="M30 105h150" stroke="#1C2733" stroke-width="2"/><circle cx="40" cy="55" r="4" fill="#1B9E8A"/><circle cx="75" cy="35" r="4" fill="#1B9E8A"/><circle cx="110" cy="65" r="4" fill="#1B9E8A"/><circle cx="145" cy="20" r="4" fill="#1B9E8A"/></svg>'
+    }
+  ];
+
+  function esc(str){
+    const d = document.createElement('div');
+    d.textContent = str == null ? '' : String(str);
+    return d.innerHTML;
+  }
+
+  async function loadServices(){
+    try{
+      const res = await window.storage.get(STORAGE_KEY, true);
+      if(res && res.value) return JSON.parse(res.value);
+    }catch(e){}
+    return DEFAULT_SERVICES.slice();
+  }
+  async function saveServices(list){
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(list), true);
+      return true;
+    }catch(e){ return false; }
+  }
+  async function getSession(){
+    try{
+      const res = await window.storage.get(SESSION_KEY, false);
+      return res && res.value === 'true';
+    }catch(e){ return false; }
+  }
+  async function setSession(val){
+    try{
+      if(val) await window.storage.set(SESSION_KEY, 'true', false);
+      else await window.storage.delete(SESSION_KEY, false);
+    }catch(e){}
+  }
+
+  root.innerHTML = `
+    <div class="circuit-bg"></div>
+    <div class="glow-bg"></div>
+
+    <div class="layer" data-view="public" id="publicView">
+      <header class="nav-bar">
+        <div class="brand fm"><span class="accent">&lt;/&gt;</span>System<span class="accent">BGA</span></div>
+        <nav class="nav-links fm">
+          <a data-go="hero">inicio</a>
+          <a data-go="perfil">perfil</a>
+          <a data-go="servicios">servicios</a>
+          <a data-go="empresas">empresas</a>
+          <a data-go="contacto">contacto</a>
+        </nav>
+        <div style="display:flex; align-items:center; gap:.9rem;">
+          <span class="fm nav-status mute"><span class="status-dot"></span>en línea</span>
+          <button class="btn-secondary fm" id="adminEnterBtn">Panel de administrador</button>
+        </div>
+      </header>
+
+      <section id="hero" style="padding-bottom:1.4rem;">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow fm"><span class="status-dot"></span>DISPONIBLE A NIVEL NACIONAL · REMOTO</p>
+            <h1 class="hero-title fm">Ingeniería de<br>sistemas que<br><span class="accent">resuelve cosas</span><br>reales.</h1>
+            <p class="mute" style="font-size:1.05rem; line-height:1.6; max-width:420px;">Soporte técnico, automatización y desarrollo de software para personas y empresas en toda Colombia. Trabajo remoto, respuesta rápida, sin tecnicismos innecesarios.</p>
+            <div class="hero-actions">
+              <a class="ckt-btn primary" data-go="servicios">Ver servicios<svg class="ckt-icon" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <a class="ckt-btn outline" data-go="contacto">Contacto<svg class="ckt-icon" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+          </div>
+          <div class="terminal">
+            <div class="term-bar">
+              <span class="dot" style="background:#FF5F56"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#27C93F"></span>
+              <span class="fm mute" style="font-size:.7rem; margin-left:.5rem;">systembga — zsh</span>
+            </div>
+            <div class="term-body fm" id="termBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="perfil" style="padding-top:1.4rem;">
+        <div class="wrap">
+          <div style="display:grid; gap:2.5rem; grid-template-columns:1fr;" id="perfilGrid">
+            <div style="display:grid; gap:2rem; grid-template-columns:1fr;" class="perfil-top">
+              <div>
+                <p class="eyebrow fm">// quién soy</p>
+                <h2 class="h2 fm">Perfil profesional</h2>
+                <div class="pill-stack fm">
+                  <div class="pill"><span class="accent">●</span>Profesional en Ingeniería de Sistemas</div>
+                  <div class="pill"><span class="accent">●</span>Soporte técnico y desarrollo de software</div>
+                  <div class="pill"><span class="accent">●</span>Área metropolitana de Bucaramanga</div>
+                </div>
+              </div>
+              <div class="chip-visual">
+                <svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="60" y="50" width="100" height="80" rx="8" fill="#0F1620" stroke="#2DE8C4" stroke-width="2"/>
+                  <rect x="80" y="70" width="60" height="40" rx="4" fill="none" stroke="#1B9E8A" stroke-width="2"/>
+                  <circle cx="100" cy="85" r="4" fill="#2DE8C4"/>
+                  <circle cx="120" cy="95" r="4" fill="#2DE8C4"/>
+                  <path d="M60 65H30M60 90H20M60 115H30M160 65h30M160 90h40M160 115h30" stroke="#1C2733" stroke-width="2"/>
+                  <path d="M85 50V30M105 50V20M125 50V30M85 130v20M105 130v30M125 130v20" stroke="#1C2733" stroke-width="2"/>
+                  <circle cx="30" cy="65" r="3" fill="#1B9E8A"/><circle cx="20" cy="90" r="3" fill="#1B9E8A"/><circle cx="30" cy="115" r="3" fill="#1B9E8A"/>
+                  <circle cx="190" cy="65" r="3" fill="#1B9E8A"/><circle cx="200" cy="90" r="3" fill="#1B9E8A"/><circle cx="190" cy="115" r="3" fill="#1B9E8A"/>
+                  <circle cx="85" cy="30" r="3" fill="#1B9E8A"/><circle cx="105" cy="20" r="3" fill="#1B9E8A"/><circle cx="125" cy="30" r="3" fill="#1B9E8A"/>
+                  <circle cx="85" cy="150" r="3" fill="#1B9E8A"/><circle cx="105" cy="160" r="3" fill="#1B9E8A"/><circle cx="125" cy="150" r="3" fill="#1B9E8A"/>
+                </svg>
+              </div>
+            </div>
+            <div class="mute" style="line-height:1.7; display:flex; flex-direction:column; gap:1rem; text-align:justify;">
+              <p style="color:var(--ink); font-size:1.05rem;">Soy ingeniero de sistemas con una formación integral en infraestructura, software y datos. Combino conocimientos técnicos actualizados con un enfoque práctico: entender el problema real detrás de cada solicitud y resolverlo de forma clara, sin vueltas innecesarias.</p>
+              <p>Mi formación cubre toda la columna vertebral de la ingeniería de sistemas: soporte técnico y mantenimiento de equipos, redes, bases de datos, desarrollo de software y análisis de datos. Trabajo con seriedad y honestidad — si un proyecto requiere un alcance distinto al que ofrezco, te lo digo de frente y te oriento hacia la mejor solución.</p>
+              <p>Atiendo tanto a personas naturales que necesitan resolver un problema puntual en su equipo, como a empresas que buscan optimizar procesos, automatizar tareas repetitivas o contar con soporte técnico confiable sin asumir el costo de una nómina de TI completa.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="servicios" class="bg-surface">
+        <div class="wrap">
+          <p class="eyebrow fm">// catálogo</p>
+          <h2 class="h2 fm">Servicios</h2>
+          <p class="mute" style="margin-top:.8rem; max-width:600px;">Soluciones pensadas para resolver problemas reales, sin importar si están en tu casa, tu oficina o en la nube. Cobertura presencial en Bucaramanga, Floridablanca, Girón, Piedecuesta y municipios aledaños, y atención remota en cualquier ciudad de Colombia.</p>
+          <div class="grid-3" id="servicesGrid"></div>
+
+          <div class="carousel-wrap" id="carouselWrap">
+            <button class="carousel-arrow prev fm" id="carouselPrev" aria-label="Anterior">‹</button>
+            <button class="carousel-arrow next fm" id="carouselNext" aria-label="Siguiente">›</button>
+            <div class="carousel-track" id="carouselTrack"></div>
+            <div class="carousel-dots" id="carouselDots"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="empresas">
+        <div class="wrap" style="display:grid; gap:2.5rem; grid-template-columns:1fr;">
+          <div>
+            <p class="eyebrow fm">// para tu negocio</p>
+            <h2 class="h2 fm">Soporte a empresas</h2>
+            <p class="mute" style="margin-top:1rem; line-height:1.7; text-align:justify;">Si tu empresa necesita soporte técnico recurrente, configuración de redes, respaldo en la nube o automatización de procesos administrativos, puedo encargarme de eso mientras tú te enfocas en operar el negocio.</p>
+            <p class="mute" style="margin-top:.8rem; line-height:1.7; text-align:justify;">Trabajo bajo acuerdos puntuales o soporte continuo, ajustado al tamaño y al presupuesto de tu equipo. Las visitas presenciales cubren Bucaramanga, Floridablanca, Girón, Piedecuesta y municipios aledaños; el resto de servicios puede coordinarse de forma remota sin importar en qué ciudad de Colombia te encuentres.</p>
+            <a class="btn-ghost fm" style="margin-top:1.5rem;" data-go="contacto">Hablemos de tu empresa →</a>
+          </div>
+          <div class="biz-grid">
+            <div class="biz-card"><span class="biz-icon fm">①</span><div><h3 class="fm" style="margin:0 0 .3rem; font-weight:700; font-size:.95rem;">Diagnóstico inicial</h3><p class="mute" style="font-size:.85rem; margin:0;">Reviso el estado actual de tus equipos, red y procesos antes de proponer cualquier cambio.</p></div></div>
+            <div class="biz-card"><span class="biz-icon fm">②</span><div><h3 class="fm" style="margin:0 0 .3rem; font-weight:700; font-size:.95rem;">Plan a tu medida</h3><p class="mute" style="font-size:.85rem; margin:0;">Propuesta clara de qué se hace, en qué tiempo y a qué costo. Sin letra pequeña.</p></div></div>
+            <div class="biz-card"><span class="biz-icon fm">③</span><div><h3 class="fm" style="margin:0 0 .3rem; font-weight:700; font-size:.95rem;">Ejecución y soporte</h3><p class="mute" style="font-size:.85rem; margin:0;">Implemento la solución y quedo disponible para ajustes y soporte posterior.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contacto" class="bg-surface" style="text-align:center;">
+        <div class="wrap" style="max-width:640px;">
+          <p class="eyebrow fm" style="justify-content:center;">// hablemos</p>
+          <h2 class="h2 fm">¿Tienes un problema por resolver?</h2>
+          <p class="mute" style="margin:.8rem auto 0; max-width:420px;">Cuéntame qué necesitas por WhatsApp y te respondo con un diagnóstico inicial sin costo. Usa el botón verde en la esquina para escribirme directamente.</p>
+          <p class="mute fm" style="font-size:.72rem; margin-top:1.4rem;">Lun–Sáb · 8:00 a.m. – 7:00 p.m. (hora Colombia)</p>
+        </div>
+      </section>
+
+      <footer class="fm">
+        <span>&lt;/&gt; System<span class="accent">BGA</span> — © 2026</span>
+        <span class="mute">Bucaramanga, Floridablanca, Girón y Piedecuesta · Colombia</span>
+      </footer>
+
+      <a class="fab" target="_blank" rel="noopener" href="${waLink('')}" aria-label="WhatsApp">${WHATS_SVG}</a>
+    </div>
+
+    <div class="layer" data-view="login" style="min-height:560px; align-items:center; justify-content:center; padding:2rem 1.5rem;">
+      <div class="admin-card" style="width:100%; max-width:380px; padding:2rem;">
+        <div class="brand fm" style="margin-bottom:.2rem;"><span class="accent">&lt;/&gt;</span>System<span class="accent">BGA</span></div>
+        <p class="mute fm" style="font-size:.8rem; margin:0 0 1.6rem;">Panel de administración</p>
+        <form id="loginForm" style="display:flex; flex-direction:column; gap:1rem;">
+          <div><span class="field-label fm">Correo</span><input type="email" id="loginEmail" class="input-field fm" placeholder="tu@correo.com" required></div>
+          <div><span class="field-label fm">Contraseña</span><input type="password" id="loginPass" class="input-field fm" placeholder="••••••••" required></div>
+          <p id="loginError" class="fm" style="color:#ff6b7d; font-size:.8rem; display:none;">Correo o contraseña incorrectos.</p>
+          <button type="submit" class="btn-primary fm">Iniciar sesión</button>
+        </form>
+        <p class="mute fm" id="backToSiteLink" style="text-align:center; font-size:.75rem; margin-top:1.3rem; cursor:pointer;">← volver a la página principal</p>
+      </div>
+    </div>
+
+    <div class="layer" data-view="admin" style="min-height:560px;">
+      <header class="nav-bar">
+        <div class="brand fm"><span class="accent">&lt;/&gt;</span>System<span class="accent">BGA</span><span class="mute" style="font-weight:400; font-size:.8rem; margin-left:.4rem;">/ admin</span></div>
+        <div style="display:flex; gap:.6rem;">
+          <button class="btn-secondary fm" id="viewPublicBtn">Ver página pública</button>
+          <button class="btn-secondary fm" id="logoutBtn">Cerrar sesión</button>
+        </div>
+      </header>
+      <div class="wrap" style="padding:2rem 1.5rem;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.6rem;">
+          <div><p class="eyebrow fm">// gestión</p><h2 class="h2 fm" style="font-size:1.5rem;">Servicios</h2></div>
+          <button class="btn-primary fm" id="addServiceBtn">+ Agregar servicio</button>
+        </div>
+        <div id="adminList" style="display:flex; flex-direction:column; gap:1rem;"></div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-box">
+        <h3 class="fm" id="modalTitle" style="margin:0 0 1.2rem; font-weight:700;">Editar servicio</h3>
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div><span class="field-label fm">Categoría</span><input type="text" id="fCategory" class="input-field fm" placeholder="Ej: Soporte técnico"></div>
+          <div><span class="field-label fm">Título</span><input type="text" id="fTitle" class="input-field fm" placeholder="Ej: Mantenimiento y optimización"></div>
+          <div><span class="field-label fm">Modalidad</span>
+            <select id="fMode" class="input-field fm">
+              <option value="remoto">Remoto (nacional)</option>
+              <option value="presencial">Presencial (local)</option>
+            </select>
+          </div>
+          <div>
+            <span class="field-label fm">Detalles del servicio</span>
+            <div id="itemsList"></div>
+            <button type="button" class="btn-secondary fm" id="addItemBtn" style="margin-top:.3rem;">+ Agregar detalle</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:.7rem; margin-top:1.6rem;">
+          <button class="btn-secondary fm" id="cancelModalBtn">Cancelar</button>
+          <button class="btn-primary fm" id="saveModalBtn">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast fm" id="toast">Guardado</div>
+  `;
+
+  function showToast(msg){
+    const t = root.querySelector('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  function setView(name){
+    root.querySelectorAll('[data-view]').forEach(v=>v.classList.remove('active'));
+    const target = root.querySelector('[data-view="'+name+'"]');
+    if(target) target.classList.add('active');
+  }
+
+  function renderServiceCard(svc){
+    const modeClass = svc.mode === 'remoto' ? 'badge-remote' : 'badge-presencial';
+    const modeLabel = svc.mode === 'remoto' ? '◎ Remoto · nacional' : '◉ Presencial · local';
+    const items = (svc.items||[]).map(it => '<li>'+CHECK_SVG+'<span>'+esc(it)+'</span></li>').join('');
+    return '<div class="card"><span class="cat-label fm">'+esc(svc.category)+'</span><h3 class="fm" style="font-weight:700;">'+esc(svc.title)+'</h3><ul>'+items+'</ul><span class="badge '+modeClass+' fm">'+modeLabel+'</span></div>';
+  }
+
+  async function renderServicesGrid(){
+    const grid = root.querySelector('#servicesGrid');
+    const services = await loadServices();
+    grid.innerHTML = services.map(renderServiceCard).join('');
+  }
+
+  let carouselIndex = 0;
+  let carouselTimer = null;
+
+  function renderCarousel(){
+    const track = root.querySelector('#carouselTrack');
+    const dots = root.querySelector('#carouselDots');
+    track.innerHTML = CAROUSEL_SLIDES.map(s =>
+      '<div class="carousel-slide"><div class="carousel-visual">'+s.svg+'</div><div class="carousel-text"><h4 class="fm">'+esc(s.title)+'</h4><p>'+esc(s.desc)+'</p></div></div>'
+    ).join('');
+    dots.innerHTML = CAROUSEL_SLIDES.map((s,i) =>
+      '<button class="carousel-dot'+(i===0?' active':'')+'" data-dot="'+i+'" aria-label="Ver '+esc(s.title)+'"></button>'
+    ).join('');
+    dots.querySelectorAll('[data-dot]').forEach(btn=>{
+      btn.addEventListener('click', ()=> goToSlide(parseInt(btn.getAttribute('data-dot'))));
+    });
+    updateCarousel();
+  }
+
+  function updateCarousel(){
+    const track = root.querySelector('#carouselTrack');
+    track.style.transform = 'translateX(-' + (carouselIndex * 100) + '%)';
+    root.querySelectorAll('.carousel-dot').forEach((d,i)=> d.classList.toggle('active', i === carouselIndex));
+  }
+
+  function goToSlide(i){
+    carouselIndex = (i + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length;
+    updateCarousel();
+    restartAutoplay();
+  }
+
+  function restartAutoplay(){
+    if(carouselTimer) clearInterval(carouselTimer);
+    carouselTimer = setInterval(()=> goToSlideSilent(carouselIndex + 1), 4500);
+  }
+  function goToSlideSilent(i){
+    carouselIndex = (i + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length;
+    updateCarousel();
+  }
+
+  root.querySelector('#carouselPrev').addEventListener('click', ()=> goToSlide(carouselIndex - 1));
+  root.querySelector('#carouselNext').addEventListener('click', ()=> goToSlide(carouselIndex + 1));
+
+  function typeTerminal(){
+    const body = root.querySelector('#termBody');
+    if(!body) return;
+    body.innerHTML = '';
+    let lineIndex = 0, charIndex = 0, currentLineEl = null;
+    let stopped = false;
+
+    function nextChar(){
+      if(stopped) return;
+      if(lineIndex >= TERMINAL_LINES.length){
+        setTimeout(()=>{
+          if(stopped) return;
+          body.innerHTML = '';
+          lineIndex = 0; charIndex = 0;
+          nextChar();
+        }, 4000);
+        return;
+      }
+      const line = TERMINAL_LINES[lineIndex];
+      if(charIndex === 0){
+        currentLineEl = document.createElement('div');
+        if(line.type === 'cmd'){
+          currentLineEl.innerHTML = '<span class="prompt">❯</span> ';
+        } else {
+          currentLineEl.className = 'out-line';
+        }
+        body.appendChild(currentLineEl);
+      }
+      if(charIndex < line.text.length){
+        const span = document.createElement('span');
+        span.textContent = line.text[charIndex];
+        currentLineEl.appendChild(span);
+        charIndex++;
+        setTimeout(nextChar, line.type === 'cmd' ? 35 : 12);
+      } else {
+        charIndex = 0; lineIndex++;
+        setTimeout(nextChar, line.type === 'cmd' ? 260 : 460);
+      }
+    }
+    nextChar();
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    body.appendChild(cursor);
+  }
+
+  root.querySelectorAll('[data-go]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const id = el.getAttribute('data-go');
+      const target = id === 'hero' ? root.querySelector('#hero') : root.querySelector('#'+id);
+      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  const adminBtn = root.querySelector('#adminEnterBtn');
+  adminBtn.addEventListener('click', async ()=>{
+    const loggedIn = await getSession();
+    setView(loggedIn ? 'admin' : 'login');
+    if(loggedIn) renderAdminList();
+  });
+
+  root.querySelector('#backToSiteLink').addEventListener('click', ()=> setView('public'));
+  root.querySelector('#viewPublicBtn').addEventListener('click', ()=> setView('public'));
+
+  root.querySelector('#loginForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const email = root.querySelector('#loginEmail').value.trim().toLowerCase();
+    const pass = root.querySelector('#loginPass').value;
+    const errEl = root.querySelector('#loginError');
+    if(email === ADMIN_USER.toLowerCase() && pass === ADMIN_PASS){
+      errEl.style.display = 'none';
+      await setSession(true);
+      setView('admin');
+      renderAdminList();
+    } else {
+      errEl.style.display = 'block';
+    }
+  });
+
+  root.querySelector('#logoutBtn').addEventListener('click', async ()=>{
+    await setSession(false);
+    setView('public');
+  });
+
+  let currentServices = [];
+  let editingIndex = null;
+
+  async function renderAdminList(){
+    currentServices = await loadServices();
+    const list = root.querySelector('#adminList');
+    if(currentServices.length === 0){
+      list.innerHTML = '<p class="mute fm" style="font-size:.85rem;">No hay servicios todavía. Agrega el primero.</p>';
+      return;
+    }
+    list.innerHTML = currentServices.map((svc, idx)=>{
+      const items = (svc.items||[]).map(it=>'<li class="mute fm" style="font-size:.75rem; list-style:none;">· '+esc(it)+'</li>').join('');
+      const modeClass = svc.mode === 'remoto' ? 'badge-remote' : 'badge-presencial';
+      const modeLabel = svc.mode === 'remoto' ? '◎ Remoto' : '◉ Presencial';
+      return '<div class="admin-card" style="padding:1.2rem; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;">'+
+        '<div style="flex:1; min-width:200px;">'+
+          '<span class="cat-label fm">'+esc(svc.category)+'</span>'+
+          '<h3 class="fm" style="font-weight:700; margin:.3rem 0 0;">'+esc(svc.title)+'</h3>'+
+          '<span class="badge '+modeClass+' fm">'+modeLabel+'</span>'+
+          '<ul style="margin:.7rem 0 0; padding:0;">'+items+'</ul>'+
+        '</div>'+
+        '<div style="display:flex; flex-direction:column; gap:.5rem; flex-shrink:0;">'+
+          '<button class="btn-secondary fm" data-edit="'+idx+'">Editar</button>'+
+          '<button class="btn-danger fm" data-delete="'+idx+'">Eliminar</button>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+
+    list.querySelectorAll('[data-edit]').forEach(btn=>{
+      btn.addEventListener('click', ()=> openModal(parseInt(btn.getAttribute('data-edit'))));
+    });
+    list.querySelectorAll('[data-delete]').forEach(btn=>{
+      btn.addEventListener('click', ()=> deleteService(parseInt(btn.getAttribute('data-delete'))));
+    });
+  }
+
+  async function deleteService(idx){
+    if(!confirm('¿Eliminar este servicio? Esta acción no se puede deshacer.')) return;
+    currentServices.splice(idx,1);
+    await saveServices(currentServices);
+    await renderAdminList();
+    await renderServicesGrid();
+    showToast('Servicio eliminado');
+  }
+
+  const modalOverlay = root.querySelector('#modalOverlay');
+  const fCategory = root.querySelector('#fCategory');
+  const fTitle = root.querySelector('#fTitle');
+  const fMode = root.querySelector('#fMode');
+  const itemsList = root.querySelector('#itemsList');
+  const modalTitle = root.querySelector('#modalTitle');
+
+  function addItemRow(value){
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = '<input type="text" class="input-field fm item-input" value="'+esc(value||'')+'" placeholder="Detalle del servicio">'+
+      '<button type="button" class="btn-danger fm remove-item-btn">✕</button>';
+    row.querySelector('.remove-item-btn').addEventListener('click', ()=> row.remove());
+    itemsList.appendChild(row);
+  }
+
+  function openModal(idx){
+    editingIndex = idx;
+    const svc = idx !== null && idx !== undefined ? currentServices[idx] : {category:'', title:'', mode:'remoto', items:['']};
+    modalTitle.textContent = (idx !== null && idx !== undefined) ? 'Editar servicio' : 'Nuevo servicio';
+    fCategory.value = svc.category || '';
+    fTitle.value = svc.title || '';
+    fMode.value = svc.mode || 'remoto';
+    itemsList.innerHTML = '';
+    (svc.items && svc.items.length ? svc.items : ['']).forEach(it => addItemRow(it));
+    modalOverlay.classList.add('show');
+  }
+  function closeModal(){
+    modalOverlay.classList.remove('show');
+    editingIndex = null;
+  }
+
+  root.querySelector('#addItemBtn').addEventListener('click', ()=> addItemRow(''));
+  root.querySelector('#addServiceBtn').addEventListener('click', ()=> openModal(null));
+  root.querySelector('#cancelModalBtn').addEventListener('click', closeModal);
+
+  root.querySelector('#saveModalBtn').addEventListener('click', async ()=>{
+    const category = fCategory.value.trim();
+    const title = fTitle.value.trim();
+    const mode = fMode.value;
+    const items = Array.from(itemsList.querySelectorAll('.item-input')).map(i=>i.value.trim()).filter(Boolean);
+
+    if(!category || !title || items.length === 0){
+      showToast('Completa categoría, título y al menos un detalle');
+      return;
+    }
+    const newSvc = {category, title, mode, items};
+    if(editingIndex !== null && editingIndex !== undefined){
+      currentServices[editingIndex] = newSvc;
+    } else {
+      currentServices.push(newSvc);
+    }
+    await saveServices(currentServices);
+    closeModal();
+    await renderAdminList();
+    await renderServicesGrid();
+    showToast('Cambios guardados — ya visibles para todos');
+  });
+
+  (async function init(){
+    setView('public');
+    typeTerminal();
+    renderCarousel();
+    restartAutoplay();
+    await renderServicesGrid();
+  })();
+})();
+</script>
